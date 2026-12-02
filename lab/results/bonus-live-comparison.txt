@@ -1,0 +1,18 @@
+Live/offline comparison
+======================
+
+Provider: gemini
+Model: gemini-3.5-flash-lite
+Prompt: Reply with exactly: lab retry successful.
+User/thread: synthetic-retry-user / synthetic-retry-thread
+
+Live run (copied from bonus-live-retry.txt):
+Mode: live
+Response: lab retry successful.
+
+Offline run (AdvancedAgent with force_offline=True):
+Mode: offline
+Response: Mình ghi nhận: Reply with exactly: lab retry successful.
+State: isolated under /tmp/talentpulse-bonus-live-comparison-state
+
+Note: Semantic outputs need not match between live and offline modes. Billing telemetry is unavailable for this comparison; the offline run made no live provider call.

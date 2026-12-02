@@ -46,15 +46,13 @@ class BaselineAgent:
         - có thể thêm key khác, ví dụ `"prompt_tokens"`, `"mode"`
         """
 
-        raise NotImplementedError
+        return self._reply_offline(thread_id, message)
 
     def token_usage(self, thread_id: str) -> int:
-        # TODO CP2: return cumulative agent token count for one thread.
-        raise NotImplementedError
+        return self.sessions.get(thread_id, SessionState()).token_usage
 
     def prompt_token_usage(self, thread_id: str) -> int:
-        # TODO CP2: estimate how much prompt context this baseline kept processing.
-        raise NotImplementedError
+        return self.sessions.get(thread_id, SessionState()).prompt_tokens_processed
 
     def compaction_count(self, thread_id: str) -> int:
         # Baseline has no compact memory.
@@ -74,7 +72,29 @@ class BaselineAgent:
         - Never remember facts across different thread ids
         """
 
-        raise NotImplementedError
+        session = self.sessions.setdefault(thread_id, SessionState())
+        session.prompt_tokens_processed += estimate_tokens(
+            "\n".join(item["content"] for item in session.messages) + ("\n" if session.messages else "") + message
+        )
+        session.messages.append({"role": "user", "content": message})
+
+        response = self._offline_response(session, message)
+        session.messages.append({"role": "assistant", "content": response})
+        session.token_usage += estimate_tokens(message) + estimate_tokens(response)
+        return {"response": response, "mode": "offline"}
+
+    @staticmethod
+    def _offline_response(session: SessionState, message: str) -> str:
+        normalized = message.casefold()
+        history = [item["content"] for item in session.messages[:-1] if item["role"] == "user"]
+        if any(marker in normalized for marker in ("tên gì", "tên mình", "tên tôi", "nhớ gì", "đã nói")):
+            for previous in reversed(history):
+                lowered = previous.casefold()
+                if "tên" in lowered or "name" in lowered:
+                    return f"Trong cuộc trò chuyện này, bạn đã nói: {previous}"
+        if history:
+            return f"Mình ghi nhận: {message}"
+        return "Mình chưa có thông tin trước đó trong cuộc trò chuyện này."
 
     def _maybe_build_langchain_agent(self):
         """TUỲ CHỌN (bonus live mode) — bỏ qua được nếu chỉ làm offline.

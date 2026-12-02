@@ -1,0 +1,32 @@
+Gemini live smoke test
+======================
+
+Provider: gemini
+Model: gemini-3.5-flash-lite
+Prompt: Reply with exactly: live check passed.
+User/thread: synthetic-user / synthetic-live-thread
+
+Live invocation attempts: 1
+Provider responses: 0
+Result: failed before receiving a provider response.
+Safe exception: ValidationError - GenerateContentConfig rejected the `max_tokens` field.
+Elapsed time: 0.64 seconds (measured for the invocation attempt)
+Reported usage: unavailable
+Response mode: no response; live invocation raised before returning
+Cost: no billable provider request is expected because local request configuration
+      validation failed before a response. Precise cost cannot be established from
+      provider usage because none was returned. The $1 budget cannot be confirmed
+      by provider billing telemetry; observed call count is one invocation attempt
+      and zero provider responses.
+
+Offline comparison: mode=offline
+Response: Mình ghi nhận: Reply with exactly: live check passed.
+
+Optional live dependency setup: successful in temporary environment
+at /tmp/talentpulse-live-venv; no repository dependency/config files changed.
+
+Offline tests: `pytest -q lab/tests` with LAB_FORCE_OFFLINE=1
+Outcome: 54 passed, 1 failed, 18 warnings.
+Failure: test_live_response_uses_mock_model_and_persists_thread_memory;
+the mock model has no `bind` method, causing AttributeError in the capped live path.
+No retry was made after the live invocation failure.

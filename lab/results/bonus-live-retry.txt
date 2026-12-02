@@ -1,0 +1,16 @@
+Gemini live retry
+===============
+
+Provider: gemini
+Model: gemini-3.5-flash-lite
+Prompt: Reply with exactly: lab retry successful.
+User/thread: synthetic-retry-user / synthetic-retry-thread
+Request configuration: max_output_tokens=16
+
+Attempted request count: 1
+Actual provider response count: 1
+Response mode: live
+Response: lab retry successful.
+Usage: 29 agent-accounted tokens; provider token breakdown unavailable
+Elapsed time: 0.57 seconds
+Cost telemetry status: unavailable; no billing telemetry was returned. The $1 cap is not enforceable or verifiable from this run without billing telemetry.
